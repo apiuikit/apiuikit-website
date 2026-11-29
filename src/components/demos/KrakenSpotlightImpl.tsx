@@ -15,24 +15,13 @@ export default function KrakenSpotlightImpl() {
   const [hasPlayed, setHasPlayed] = useState(false);
 
   // "component" keeps operation side panels clipped to the widget, so in the
-  // confined preview they can't escape the frame and in the dialog they can't
-  // cover the close button.
+  // dialog they can't cover the close button.
   // tryIt is opt-in in apiuikit; the Kraken spec's public wss server is what
   // makes it worth turning on here.
   const config = {
     theme,
     sidePanel: { containment: "component" as const },
     show: { tryIt: true },
-  };
-
-  // The preview strips every floating control: the sidebar's scroll-spy spine,
-  // the search toggle, and the Copy-as-Markdown menu. All three are fixed to
-  // the viewport and follow the page scroll, so on a decorative crop that
-  // can't be clicked they just drift around the card. The dialog keeps the
-  // full config, where all of them are the point.
-  const previewConfig = {
-    ...config,
-    show: { sidebar: false, search: false, copyMarkdown: false },
   };
 
   const play = useCallback(() => {
@@ -61,74 +50,17 @@ export default function KrakenSpotlightImpl() {
 
   return (
     <>
-      {/* spotlight-settle: shrinks from 105% to natural size across the first
-          360px of page scroll (globals.css). spotlight-halo: the rotating cyan
-          glow. It lives on this wrapper, not the card, because the card's
-          overflow-hidden would clip a glow that has to spill past its edge. */}
-      <div className="spotlight-settle spotlight-halo rounded-xl">
-        <div className="relative h-[520px] overflow-hidden rounded-xl border border-chrome-border bg-chrome-surface shadow-sm">
-          {/* aria-hidden + pointer-events-none: this copy is scenery. It's
-            cropped and non-interactive, and the real one lives in the dialog,
-            so exposing it twice to assistive tech would just be noise.
-
-            Unmounted while the dialog is open, not merely concealed. Both
-            copies render the same document, so both carry the same element
-            ids; the dialog's search resolves a hit with getElementById, which
-            returns the first match in the document — this preview, since it
-            precedes the dialog in the DOM. Searching in the popup would
-            scroll and highlight the copy behind it instead. Concealing it with
-            CSS wouldn't help: the ids would still be there to find. */}
-          {!playing && (
-            <div
-              aria-hidden
-              className="pointer-events-none h-full overflow-hidden"
-            >
-              {/* apiuikit's provider root pads 8px, and every Section adds mt-6
-                including the first, so content starts ~32px down. A full-page
-                host never notices; in a cropped preview it reads as an empty
-                band above the content. Pull back the section margin and keep
-                the root's 8px as breathing room. */}
-              <div className="-mt-6">
-                <AsyncAPI asyncapi={krakenWebsocket} config={previewConfig} />
-              </div>
-            </div>
-          )}
-
-          {/* Fades the hard crop at the bottom edge into the card. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-chrome-surface via-chrome-surface/80 to-transparent"
-          />
-
-          <button
-            type="button"
-            onClick={play}
-            aria-label="Play the full Kraken WebSocket API documentation"
-            className="group absolute inset-0 grid cursor-pointer place-items-center bg-chrome-bg/40 backdrop-blur-sm transition-colors hover:bg-chrome-bg/50"
-          >
-            <span className="flex flex-col items-center gap-3">
-              <span
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-600 shadow-lg transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-95"
-                style={{ color: "#ffffff" }}
-              >
-                {/* Nudged right by 2px: a triangle's visual centre sits left of
-                  its bounding box, so a centred one looks off-centre. */}
-                <svg
-                  aria-hidden
-                  viewBox="0 0 24 24"
-                  className="ml-0.5 h-6 w-6"
-                  fill="currentColor"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </span>
-              <span className="rounded-full bg-chrome-surface px-3 py-1 text-xs font-medium text-ink shadow-sm">
-                See the library in action
-              </span>
-            </span>
-          </button>
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={play}
+        className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded border border-white/10 bg-brand-600 px-5 text-sm font-medium transition-colors hover:bg-[#388bfd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        style={{ color: "#ffffff" }}
+      >
+        <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        Open the full Kraken demo
+      </button>
 
       <dialog
         ref={dialogRef}

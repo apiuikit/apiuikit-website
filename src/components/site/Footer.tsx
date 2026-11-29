@@ -2,33 +2,37 @@ import Link from "next/link";
 import Wordmark from "./Wordmark";
 import GitHubIcon from "./GitHubIcon";
 import XIcon from "./XIcon";
+import LinkedInIcon from "./LinkedInIcon";
 
 const GITHUB_URL = "https://github.com/AceTheCreator/apiuikit";
 const X_URL = "https://x.com/apiuikit";
+const LINKEDIN_URL = "https://www.linkedin.com/company/apiuikit";
 const NPM_URL = "https://www.npmjs.com/package/apiuikit";
 const LICENSE_URL =
   "https://github.com/AceTheCreator/apiuikit/blob/master/LICENSE";
-const PLAYGROUND_URL = "https://playground.apiuikit.com";
 
 const columns = [
   {
-    heading: "Project",
+    heading: "Docs",
     links: [
-      { label: "GitHub", href: GITHUB_URL },
-      { label: "X (Twitter)", href: X_URL },
-      { label: "npm", href: NPM_URL },
-      { label: "Apache-2.0 license", href: LICENSE_URL },
+      { label: "Getting started", href: "/docs/getting-started" },
+      { label: "Composables", href: "/docs/sections" },
+      { label: "MDX & Docusaurus", href: "/docs/mdx" },
+      { label: "Web Components", href: "/docs/with-webcomponents" },
+      { label: "CLI", href: "/docs/cli" },
+      { label: "AI export", href: "/docs/ai-export" },
     ],
   },
   {
-    heading: "Explore",
+    heading: "Community",
     links: [
-      { label: "Docs", href: "/docs" },
-      { label: "Plugins", href: "/plugins" },
+      { label: "GitHub", href: GITHUB_URL },
+      { label: "Contributors", href: `${GITHUB_URL}/graphs/contributors` },
+      { label: "X (Twitter)", href: X_URL },
+      { label: "LinkedIn", href: LINKEDIN_URL },
+      { label: "npm", href: NPM_URL },
       { label: "Blog", href: "/blog" },
-      { label: "Playground", href: PLAYGROUND_URL },
-      { label: "Components", href: "/#operations" },
-      { label: "Live demo", href: "/#demo" },
+      { label: "Talk to the maintainers", href: "/#maintainers" },
     ],
   },
 ];
@@ -39,13 +43,14 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-chrome-border">
+    <footer className="border-t border-chrome-border bg-chrome-surface">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="grid gap-10 py-14 sm:grid-cols-[2fr_1fr_1fr]">
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
           <div>
             <Wordmark />
             <p className="mt-3 max-w-xs text-sm text-ink-faint">
-              React components for rendering AsyncAPI and OpenAPI documents.
+              Composable React components for rendering OpenAPI and AsyncAPI
+              documents inside the docs you already have.
             </p>
             <div className="mt-5 flex gap-2">
               <Link
@@ -53,7 +58,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="apiuikit on GitHub"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-chrome-border text-ink-muted transition-colors hover:text-ink hover:bg-chrome-surface"
+                className="inline-flex h-9 w-9 items-center justify-center rounded border border-chrome-border text-ink-muted transition-colors hover:bg-chrome-elevated hover:text-ink-strong"
               >
                 <GitHubIcon />
               </Link>
@@ -62,17 +67,25 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="apiuikit on X"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-chrome-border text-ink-muted transition-colors hover:text-ink hover:bg-chrome-surface"
+                className="inline-flex h-9 w-9 items-center justify-center rounded border border-chrome-border text-ink-muted transition-colors hover:bg-chrome-elevated hover:text-ink-strong"
               >
                 <XIcon />
+              </Link>
+              <Link
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="apiuikit on LinkedIn"
+                className="inline-flex h-9 w-9 items-center justify-center rounded border border-chrome-border text-ink-muted transition-colors hover:bg-chrome-elevated hover:text-ink-strong"
+              >
+                <LinkedInIcon />
               </Link>
             </div>
           </div>
 
           {columns.map(({ heading, links }) => (
             <div key={heading}>
-              {/* Same eyebrow treatment as the landing sections. */}
-              <p className="text-xs font-medium tracking-wide text-ink-faint uppercase">
+              <p className="font-mono text-[11px] font-bold tracking-[0.08em] text-ink-strong uppercase">
                 {heading}
               </p>
               <ul className="mt-4 flex flex-col gap-2.5 text-sm">
@@ -84,7 +97,7 @@ export default function Footer() {
                     <li key={href}>
                       <Link
                         href={href}
-                        className="text-ink-muted transition-colors hover:text-ink"
+                        className="text-ink-muted transition-colors hover:text-ink-strong"
                         {...(isExternal && {
                           target: "_blank",
                           rel: "noopener noreferrer",
@@ -100,9 +113,15 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-chrome-border py-6 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between">
-          <p>Released under the Apache-2.0 license.</p>
-          <p>© {year} apiuikit</p>
+        <div className="flex flex-col gap-2 border-t border-chrome-border py-6 font-mono text-[11px] text-ink-faint sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Released under the{" "}
+            <Link href={LICENSE_URL} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+              Apache-2.0 license
+            </Link>
+            .
+          </p>
+          <p>© {year} apiuikit contributors</p>
         </div>
       </div>
     </footer>

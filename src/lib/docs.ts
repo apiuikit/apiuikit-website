@@ -1,127 +1,118 @@
-import { readFile, readdir } from "node:fs/promises";
-import path from "node:path";
-import {
-  renderMarkdown,
-  summaryOf,
-  titleOf,
-  withHeadingIds,
-  type MarkdownHeading,
-} from "./markdown";
+import type { ComponentType } from "react";
+import type { Toc } from "@stefanprobst/rehype-extract-toc";
+import { DOCS_NAV, type NavItem, type NavSection } from "@/content/docs/nav";
 
-const DOCS_DIR = path.join(process.cwd(), "src/content/docs");
+export type { NavItem, NavSection };
 
-/**
- * Reading order, not alphabetical: someone landing on /docs should meet the
- * entry points before the format-specific pages. Any file not listed here
- * still renders, appended in directory order.
- */
-const ORDER = [
-  "getting-started",
-  "cli",
-  "configuration",
-  "no-parser",
-  "with-parser",
-  "deep-linking",
-  "sections",
-  "mdx",
-  "plugins",
-  "extensions",
-  "avro",
-  "protobuf",
-  "ai-export",
-  "with-webcomponents",
-];
-
-/**
- * Card copy for the index, written for that job. The fallback is a page's
- * first paragraph, which is written to open a page rather than to describe
- * one: it trails into whatever follows it, and some pages reasonably open by
- * naming a different component. Keyed by slug; anything unlisted still falls
- * back.
- */
-const SUMMARIES: Record<string, string> = {
-  "getting-started":
-    "Install it, render your first document, and drop a single section or item into a page you already have.",
-  cli: "Generate a static documentation site from a spec file in one command, with no frontend toolchain: every command, flag, and CI recipe.",
-  configuration:
-    "Every option on the config object: which sections to show, what starts expanded, theming, side-panel containment, host-page offsets, and Markdown output.",
-  "no-parser":
-    "For documents you already hold as an object. AsyncAPI and OpenAPI components, their props, and what each one renders.",
-  "with-parser":
-    "For raw YAML or JSON strings. The renderer components and imperative helpers, with parse diagnostics separate from render errors.",
-  "deep-linking":
-    "Open the docs on a specific endpoint, schema, or message, and keep the address bar in sync as people click around.",
-  sections:
-    "Render one item or one section on its own, or arrange several under a shared provider, for both AsyncAPI and OpenAPI.",
-  plugins:
-    "Add your own UI to a rendered document from a separately-installed package — a \"Try it\" tab, an inline action, a top-bar control, and how to write and publish one.",
-  extensions:
-    "The x-* fields apiuikit recognises, where each one appears, and how to switch them all off.",
-  avro: "Rendering Avro payloads: the schemaFormat values recognised, and what a document needs to carry.",
-  protobuf:
-    "Rendering Protobuf payloads: the schemaFormat values recognised, and what a document needs to carry.",
-  "ai-export":
-    "Make your docs readable by agents and crawlers: the copy button, hosted Markdown URLs, and build-time file generation.",
-  "with-webcomponents":
-    "Use apiuikit from Vue, Angular, Svelte, or plain HTML through full-document and section custom elements.",
-  mdx: "Put endpoints, schemas, and messages inside MDX pages in Docusaurus, Next.js, or any MDX site, server-rendered and following the site's dark mode.",
-};
+export interface DocHeading {
+  id: string;
+  text: string;
+  depth: 2 | 3;
+}
 
 export interface DocMeta {
   slug: string;
   title: string;
-  /** First paragraph, used as the card blurb on the index. */
   summary: string;
 }
 
-export type DocHeading = MarkdownHeading;
-
-function slugOf(filename: string) {
-  return filename.replace(/\.md$/, "");
+interface DocModule {
+  default: ComponentType;
+  /** Added by @stefanprobst/rehype-extract-toc/mdx (next.config.ts). */
+  tableOfContents?: Toc;
 }
 
-async function readDoc(slug: string) {
-  return readFile(path.join(DOCS_DIR, `${slug}.md`), "utf8");
+/**
+ * One explicit import per page rather than a template-literal import: the
+ * bundler sees every file up front, nested folders included, and a typo is a
+ * build error instead of a runtime 404.
+ *
+ * A slug with children loads its folder's index.mdx.
+ */
+const LOADERS: Record<string, () => Promise<DocModule>> = {
+  "getting-started": () => import("@/content/docs/getting-started.mdx"),
+  cli: () => import("@/content/docs/cli.mdx"),
+  configuration: () => import("@/content/docs/configuration.mdx"),
+  "no-parser": () => import("@/content/docs/no-parser.mdx"),
+  "with-parser": () => import("@/content/docs/with-parser.mdx"),
+  sections: () => import("@/content/docs/sections.mdx"),
+  "deep-linking": () => import("@/content/docs/deep-linking.mdx"),
+  mdx: () => import("@/content/docs/mdx/index.mdx"),
+  "mdx/docusaurus": () => import("@/content/docs/mdx/docusaurus.mdx"),
+  "mdx/nextjs": () => import("@/content/docs/mdx/nextjs.mdx"),
+  "with-webcomponents": () => import("@/content/docs/with-webcomponents.mdx"),
+  avro: () => import("@/content/docs/avro.mdx"),
+  protobuf: () => import("@/content/docs/protobuf.mdx"),
+  plugins: () => import("@/content/docs/plugins.mdx"),
+  extensions: () => import("@/content/docs/extensions.mdx"),
+  "ai-export": () => import("@/content/docs/ai-export.mdx"),
+};
+
+interface FlatDoc extends DocMeta {
+  /** Ancestors, outermost first. Empty for top-level pages. */
+  parents: DocMeta[];
 }
 
-export async function getDocSlugs(): Promise<string[]> {
-  const files = (await readdir(DOCS_DIR)).filter((f) => f.endsWith(".md"));
-  const slugs = files.map(slugOf);
-  const ordered = ORDER.filter((slug) => slugs.includes(slug));
-  return [...ordered, ...slugs.filter((slug) => !ordered.includes(slug))];
+function flatten(items: NavItem[], parents: DocMeta[] = []): FlatDoc[] {
+  return items.flatMap(({ slug, title, summary, children }) => {
+    const meta = { slug, title, summary };
+    return [
+      { ...meta, parents },
+      ...(children ? flatten(children, [...parents, meta]) : []),
+    ];
+  });
 }
 
-export async function getDocList(): Promise<DocMeta[]> {
-  const slugs = await getDocSlugs();
-  return Promise.all(
-    slugs.map(async (slug) => {
-      const markdown = await readDoc(slug);
-      return {
-        slug,
-        title: titleOf(markdown, slug),
-        summary: SUMMARIES[slug] ?? summaryOf(markdown),
-      };
-    }),
-  );
+/** Every page in reading order: depth-first through the sections. */
+const FLAT: FlatDoc[] = DOCS_NAV.flatMap((section) => flatten(section.items));
+
+// Fail the build, not a visitor, when nav.ts and LOADERS drift apart.
+{
+  const navSlugs = new Set(FLAT.map((doc) => doc.slug));
+  const missing = [...navSlugs].filter((slug) => !(slug in LOADERS));
+  const orphaned = Object.keys(LOADERS).filter((slug) => !navSlugs.has(slug));
+  if (missing.length || orphaned.length || navSlugs.size !== FLAT.length) {
+    throw new Error(
+      `[docs] nav.ts and LOADERS disagree. In nav without a loader: ${missing.join(", ") || "none"}. ` +
+        `Loaders not in nav: ${orphaned.join(", ") || "none"}. Duplicate slugs in nav: ${navSlugs.size !== FLAT.length}.`,
+    );
+  }
+}
+
+export function getDocTree(): NavSection[] {
+  return DOCS_NAV;
+}
+
+export function getFlatDocs(): FlatDoc[] {
+  return FLAT;
+}
+
+export function findDoc(slug: string): FlatDoc | undefined {
+  return FLAT.find((doc) => doc.slug === slug);
+}
+
+/** The TOC plugin nests h3s under their h2; the page TOC wants a flat list. */
+function flattenToc(toc: Toc = []): DocHeading[] {
+  return toc.flatMap((entry) => {
+    const own =
+      entry.id && (entry.depth === 2 || entry.depth === 3)
+        ? [{ id: entry.id, text: entry.value, depth: entry.depth as 2 | 3 }]
+        : [];
+    return [...own, ...flattenToc(entry.children)];
+  });
 }
 
 export async function getDoc(slug: string) {
-  const markdown = await readDoc(slug);
-  // The source files live in a repo where they sit next to each other, so
-  // cross-references are written as ./with-parser.md. Point them at routes.
-  const linked = markdown.replace(
-    /\]\(\.\/([a-z0-9-]+)\.md(#[^)]*)?\)/gi,
-    (_match, target, hash = "") => `](/docs/${target}${hash})`,
-  );
-  // The H1 becomes the page header, rendered outside the prose block.
-  const withoutTitle = linked.replace(/^#\s+.+$/m, "");
-  const { html, headings } = withHeadingIds(await renderMarkdown(withoutTitle));
+  const doc = findDoc(slug);
+  if (!doc) return undefined;
+  const mod = await LOADERS[slug]();
+  const index = FLAT.indexOf(doc);
 
   return {
-    slug,
-    title: titleOf(markdown, slug),
-    summary: SUMMARIES[slug] ?? summaryOf(markdown),
-    html,
-    headings,
+    ...doc,
+    Content: mod.default,
+    headings: flattenToc(mod.tableOfContents),
+    previous: FLAT[index - 1] as DocMeta | undefined,
+    next: FLAT[index + 1] as DocMeta | undefined,
   };
 }

@@ -1,0 +1,51 @@
+apiuikit's components are plain React components, so they work in [MDX](https://mdxjs.com/) the same way they work in a `.tsx` file: import them and render them between your own markdown content.
+
+Everything renders on the server too, so static site generators ([Docusaurus](https://docusaurus.io/), [Next.js](https://nextjs.org/), [Astro](https://astro.build/)) put the endpoint and schema content into the HTML at build time, where search engines and site search can index it.
+
+See it running in a [live Docusaurus demo](https://docusaurus-demo.examples.apiuikit.com). Its source is in the [examples repository](https://github.com/apiuikit/examples/tree/main/docusaurus-demo).
+
+## Plain MDX
+
+```mdx
+import 'apiuikit/style.css';
+import { OpenAPIEndpoint, Schema } from 'apiuikit';
+import petstore from './petstore.json';
+
+# Listing pets
+
+Start by fetching the pets that are already in the store:
+
+<OpenAPIEndpoint document={petstore} operationId="listPets" />
+
+Each pet looks like this:
+
+<Schema document={petstore} name="Pet" />
+```
+
+This page is MDX too. These are the same two components, rendered live from the Petstore example:
+
+<LivePreview>
+  <PetstoreIsland kind="getPetById" />
+  <PetstoreIsland kind="petSchema" />
+</LivePreview>
+
+The stylesheet only needs importing once per page, or once for the whole site (see [Docusaurus](/docs/mdx/docusaurus#use-the-components-without-importing-them)). It's scoped to apiuikit's own root element, so it doesn't restyle the rest of your site.
+
+## Framework guides
+
+<CardGrid>
+  <Card href="/docs/mdx/docusaurus" title="Docusaurus">
+    Register the components once, follow the navbar's dark mode, and render a full reference on a docs page.
+  </Card>
+  <Card href="/docs/mdx/nextjs" title="Next.js">
+    Use the components from MDX in the App Router and other React Server Components setups.
+  </Card>
+</CardGrid>
+
+## Notes
+
+- Several components on one page each resolve their document on their own. To share one resolved document between several sections, wrap them in `OpenAPIProvider` or `AsyncAPIProvider` (see [Composables](/docs/sections#composing-several-sections)).
+
+- Headings inside apiuikit's components don't appear in Docusaurus's "On this page" table of contents. Only Markdown headings in the MDX file do, so put a `##` heading before each component you want listed.
+
+- During server rendering, raw HTML inside your spec's descriptions is rendered as plain text. Once the page hydrates, the HTML is sanitized and rendered as usual.

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Inter_Tight, Geist_Mono } from "next/font/google";
+import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/seo";
 // apiuikit first, ours second. Both ship a Tailwind build sharing @layer
 // utilities, and ties go to whichever loaded later: ours must win so our
@@ -36,8 +36,10 @@ const interTight = Inter_Tight({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Code, HTTP verbs, paths and <Component /> tags. Its ligatures are switched
+// off in globals.css so `=>` and `!=` read as the characters a reader types.
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -87,7 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${interTight.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${interTight.variable} ${jetbrainsMono.variable} h-full antialiased`}
       // data-theme is set by THEME_INIT_SCRIPT below, before React hydrates,
       // so hydration always sees an attribute it didn't render itself.
       suppressHydrationWarning

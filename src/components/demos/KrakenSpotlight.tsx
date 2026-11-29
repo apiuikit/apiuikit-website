@@ -8,9 +8,7 @@ const KrakenSpotlightImpl = dynamic(
   () => import("./KrakenSpotlightImpl"),
   {
     ssr: false,
-    loading: () => (
-      <div className="h-[520px] animate-pulse rounded-xl border border-chrome-border bg-chrome-surface" />
-    ),
+    loading: () => <div className="h-10 w-64 animate-pulse rounded bg-chrome-elevated" />,
   },
 );
 
