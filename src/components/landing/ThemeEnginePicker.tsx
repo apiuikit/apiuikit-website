@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/site/ThemeProvider";
 import ThemedDocument from "@/components/demos/ThemedDocument";
 import { THEME_PRESETS, colorScale } from "@/lib/themePresets";
+import { ArrowIcon, WindowBar } from "./ui";
 
 type Mode = "light" | "dark";
+
+const SHUFFLE_MS = 2000;
 
 export default function ThemeEnginePicker() {
   const { theme: siteMode } = useTheme();
@@ -18,6 +21,45 @@ export default function ThemeEnginePicker() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const mode = modeOverride ?? (mounted ? siteMode : "light");
+
+  // Shuffle: a random preset in a random mode every SHUFFLE_MS, so the section
+  // shows off the range without anyone clicking. It stops for good once the
+  // reader picks something themselves, pauses while the pointer is over the
+  // preview (reading it, or using Try it), and only runs while on screen.
+  const [shuffling, setShuffling] = useState(true);
+  const [hovering, setHovering] = useState(false);
+  const [inView, setInView] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!shuffling || hovering || !inView) return;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      setPresetId((current) => {
+        const others = THEME_PRESETS.filter(({ id }) => id !== current);
+        return others[Math.floor(Math.random() * others.length)].id;
+      });
+      setModeOverride(Math.random() < 0.5 ? "light" : "dark");
+    }, SHUFFLE_MS);
+    return () => clearInterval(timer);
+  }, [shuffling, hovering, inView]);
+
+  const pickPreset = (id: string) => {
+    setShuffling(false);
+    setPresetId(id);
+  };
+  const pickMode = (option: Mode) => {
+    setShuffling(false);
+    setModeOverride(option);
+  };
 
   const preset =
     THEME_PRESETS.find(({ id }) => id === presetId) ?? THEME_PRESETS[0];
@@ -34,39 +76,103 @@ export default function ThemeEnginePicker() {
   );
 
   return (
-    <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-      <div className="min-w-0">
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-xs font-medium tracking-wide text-ink-faint uppercase">
-            Presets
-          </p>
-          <div
-            role="group"
-            aria-label="Preview mode"
-            className="flex rounded-lg border border-chrome-border bg-chrome-surface p-0.5"
+    <div
+      ref={rootRef}
+      className="mt-12 grid grid-cols-1 overflow-hidden rounded-lg border border-chrome-border bg-chrome-surface lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]"
+    >
+      <div
+        id="theme-engine-preview"
+        className="min-w-0"
+        onPointerEnter={() => setHovering(true)}
+        onPointerLeave={() => setHovering(false)}
+      >
+        <WindowBar>
+          <span className="font-mono text-[11px] text-ink-faint">
+            petstore.json · {preset.name} · {mode}
+          </span>
+        </WindowBar>
+        {/* Painted with the preset's own page colour, so the area around the
+            widget changes with it rather than staying the site's. Fixed
+            height, scrolling inside, so the page doesn't jump between
+            presets.
+
+            The scroll lives on the widget's own root, not on this frame.
+            Component-contained side panels clip to that root's rect, so if
+            the root were taller than the frame and scrolled inside it, an
+            open panel would start above the frame. */}
+        <div
+          className="h-[32rem] overflow-hidden transition-colors duration-200 [&>.apiuikit-root]:h-full [&>.apiuikit-root]:overflow-auto"
+          style={{ backgroundColor: preset[mode].background }}
+        >
+          <ThemedDocument theme={theme} />
+        </div>
+      </div>
+
+      {/* "Design System Props" panel from the Stitch design. */}
+      <div className="min-w-0 border-t border-chrome-border bg-chrome-bg p-5 lg:border-t-0 lg:border-l">
+        <div className="flex items-center gap-2">
+          <svg
+            aria-hidden
+            viewBox="0 0 16 16"
+            className="h-4 w-4 text-brand-600 dark:text-brand-500"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
           >
-            {(["light", "dark"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setModeOverride(option)}
-                aria-pressed={mode === option}
-                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
-                  mode === option
-                    ? "bg-chrome-bg text-ink shadow-sm"
-                    : "text-ink-faint hover:text-ink"
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
+            <path d="M2 4h7M12 4h2M2 12h2M7 12h7M10.5 2.5v3M5.5 10.5v3" />
+          </svg>
+          <p className="text-sm font-semibold text-ink-strong">Theme config</p>
+          <button
+            type="button"
+            onClick={() => setShuffling((on) => !on)}
+            aria-pressed={shuffling}
+            className={`ml-auto flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 font-mono text-[10px] font-bold tracking-[0.08em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 ${
+              shuffling
+                ? "border-brand-600 bg-brand-600/10 text-brand-600 dark:text-brand-500"
+                : "border-chrome-border text-ink-faint hover:text-ink"
+            }`}
+          >
+            <span
+              aria-hidden
+              className={`h-1.5 w-1.5 rounded-full bg-current ${shuffling && !hovering ? "animate-pulse" : ""}`}
+            />
+            {shuffling ? (hovering ? "Paused" : "Shuffling") : "Shuffle"}
+          </button>
         </div>
 
+        <p className="mt-5 font-mono text-[10px] font-bold tracking-[0.08em] text-ink-faint uppercase">
+          Mode
+        </p>
+        <div
+          role="group"
+          aria-label="Preview mode"
+          className="mt-2 grid grid-cols-2 rounded border border-chrome-border bg-chrome-surface p-0.5"
+        >
+          {(["light", "dark"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => pickMode(option)}
+              aria-pressed={mode === option}
+              className={`cursor-pointer rounded-sm px-3 py-1 text-xs font-medium capitalize transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
+                mode === option
+                  ? "bg-brand-600 text-white"
+                  : "text-ink-faint hover:text-ink"
+              }`}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+
+        <p className="mt-5 font-mono text-[10px] font-bold tracking-[0.08em] text-ink-faint uppercase">
+          Presets
+        </p>
         <div
           role="group"
           aria-label="Theme presets"
-          className="mt-4 grid grid-cols-2 gap-2"
+          className="mt-2 grid grid-cols-2 gap-1.5"
         >
           {THEME_PRESETS.map((option) => {
             const isActive = option.id === presetId;
@@ -75,12 +181,12 @@ export default function ThemeEnginePicker() {
               <button
                 key={option.id}
                 type="button"
-                onClick={() => setPresetId(option.id)}
+                onClick={() => pickPreset(option.id)}
                 aria-pressed={isActive}
                 aria-controls="theme-engine-preview"
-                className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
+                className={`flex cursor-pointer items-center gap-2 rounded border px-2 py-1.5 text-left text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                   isActive
-                    ? "border-brand-600 bg-brand-600/10 text-ink"
+                    ? "border-brand-600 bg-brand-600/10 text-ink-strong"
                     : "border-chrome-border bg-chrome-surface text-ink-muted hover:border-ink-faint hover:text-ink"
                 }`}
               >
@@ -88,7 +194,7 @@ export default function ThemeEnginePicker() {
                     page, surface, border, accent. */}
                 <span
                   aria-hidden
-                  className="flex shrink-0 overflow-hidden rounded border border-chrome-border"
+                  className="flex shrink-0 overflow-hidden rounded-sm border border-chrome-border"
                 >
                   {[
                     colors.background,
@@ -98,7 +204,7 @@ export default function ThemeEnginePicker() {
                   ].map((color, i) => (
                     <span
                       key={i}
-                      className="h-5 w-3.5"
+                      className="h-4 w-2.5"
                       style={{ backgroundColor: color }}
                     />
                   ))}
@@ -116,49 +222,9 @@ export default function ThemeEnginePicker() {
           className="mt-4 inline-flex items-center gap-1 text-sm font-medium underline-offset-2 hover:underline"
           style={{ color: "var(--color-brand-600)" }}
         >
-          Learn more
-          <svg
-            aria-hidden
-            viewBox="0 0 16 16"
-            className="h-3.5 w-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M6 4l4 4-4 4" />
-          </svg>
+          Theme reference
+          <ArrowIcon className="h-3.5 w-3.5" />
         </Link>
-      </div>
-
-      <div
-        id="theme-engine-preview"
-        className="min-w-0 overflow-hidden rounded-xl border border-chrome-border shadow-sm"
-      >
-        <div className="flex items-center gap-1.5 border-b border-chrome-border bg-chrome-surface px-4 py-2.5">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-          <span className="ml-2 font-mono text-xs text-ink-faint">
-            petstore.json · {preset.name}
-          </span>
-        </div>
-        {/* Painted with the preset's own page colour, so the area around the
-            widget changes with it rather than staying the site's. Fixed
-            height, scrolling inside, so the page doesn't jump between
-            presets.
-
-            The scroll lives on the widget's own root, not on this frame.
-            Component-contained side panels clip to that root's rect, so if
-            the root were taller than the frame and scrolled inside it, an
-            open panel would start above the frame. */}
-        <div
-          className="h-[30rem] overflow-hidden transition-colors duration-200 [&>.apiuikit-root]:h-full [&>.apiuikit-root]:overflow-auto"
-          style={{ backgroundColor: preset[mode].background }}
-        >
-          <ThemedDocument theme={theme} />
-        </div>
       </div>
     </div>
   );

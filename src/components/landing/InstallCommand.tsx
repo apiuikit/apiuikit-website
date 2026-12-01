@@ -36,7 +36,7 @@ export default function InstallCommand() {
       type="button"
       onClick={copy}
       aria-label={`Copy "${INSTALL_COMMAND}" to the clipboard`}
-      className="mx-auto flex w-full max-w-xs items-center gap-3 rounded-lg border border-chrome-border bg-chrome-surface px-4 py-3 text-left font-mono text-sm text-ink shadow-sm transition-colors hover:border-brand-300"
+      className="mx-auto flex w-full max-w-xs items-center gap-3 rounded border border-chrome-border bg-chrome-surface px-4 py-2.5 text-left font-mono text-[13px] text-ink transition-colors hover:border-brand-600"
     >
       <span aria-hidden className="text-ink-faint">
         $

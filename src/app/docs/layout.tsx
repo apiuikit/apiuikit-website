@@ -1,10 +1,10 @@
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import DocsNav from "@/components/docs/DocsNav";
-import { getDocList } from "@/lib/docs";
+import { getDocTree } from "@/lib/docs";
 
-export default async function DocsLayout({ children }: LayoutProps<"/docs">) {
-  const docs = await getDocList();
+export default function DocsLayout({ children }: LayoutProps<"/docs">) {
+  const tree = getDocTree();
 
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-chrome-bg">
@@ -18,7 +18,7 @@ export default async function DocsLayout({ children }: LayoutProps<"/docs">) {
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid gap-8 border-chrome-border lg:grid-cols-[15rem_1fr] lg:items-start lg:gap-x-0 lg:border-x">
             <aside className="min-w-0 pt-10 lg:sticky lg:top-24 lg:self-start lg:pr-8 lg:pb-10">
-              <DocsNav docs={docs} />
+              <DocsNav tree={tree} />
             </aside>
             <div className="min-w-0 py-10 lg:border-l lg:border-chrome-border lg:pl-12">
               {children}

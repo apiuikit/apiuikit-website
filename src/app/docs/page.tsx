@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getDocList } from "@/lib/docs";
+import { getDocTree, type NavItem } from "@/lib/docs";
 
 export const metadata: Metadata = {
   title: "Docs | apiuikit",
@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/docs" },
 };
 
-export default async function DocsIndexPage() {
-  const docs = await getDocList();
+export default function DocsIndexPage() {
+  const tree = getDocTree();
 
   return (
     <div>
@@ -26,25 +26,43 @@ export default async function DocsIndexPage() {
         </p>
       </div>
 
-      {/* -ml-12 cancels the content column's own left padding so every rule in
-          this list reaches the column's vertical border instead of stopping
-          short of it; the padding moves onto each row below, which is what
-          lets the dividers span it. */}
-      <ul className="mt-12 divide-y divide-chrome-border border-y border-chrome-border lg:-ml-12">
-        {docs.map(({ slug, title, summary }) => (
-          <li key={slug}>
-            <Link
-              href={`/docs/${slug}`}
-              className="group block py-5 transition-colors hover:bg-chrome-surface lg:pl-12"
-            >
-              <p className="font-medium text-ink">{title}</p>
-              <p className="mt-1 line-clamp-2 text-sm text-ink-faint">
-                {summary}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {tree.map((section) => (
+        <section key={section.title} className="mt-12">
+          <h2 className="text-xs font-medium tracking-wide text-ink-faint uppercase">
+            {section.title}
+          </h2>
+          {/* -ml-12 cancels the content column's own left padding so every
+              rule in this list reaches the column's vertical border instead
+              of stopping short of it; the padding moves onto each row below,
+              which is what lets the dividers span it. */}
+          <ul className="mt-3 divide-y divide-chrome-border border-y border-chrome-border lg:-ml-12">
+            {section.items.flatMap((item) => [
+              <DocRow key={item.slug} item={item} />,
+              ...(item.children ?? []).map((child) => (
+                <DocRow key={child.slug} item={child} nested />
+              )),
+            ])}
+          </ul>
+        </section>
+      ))}
     </div>
+  );
+}
+
+function DocRow({ item, nested = false }: { item: NavItem; nested?: boolean }) {
+  return (
+    <li>
+      <Link
+        href={`/docs/${item.slug}`}
+        className={`group block py-5 transition-colors hover:bg-chrome-surface ${
+          nested ? "pl-6 lg:pl-18" : "lg:pl-12"
+        }`}
+      >
+        <p className="font-medium text-ink">{item.title}</p>
+        <p className="mt-1 line-clamp-2 text-sm text-ink-faint">
+          {item.summary}
+        </p>
+      </Link>
+    </li>
   );
 }

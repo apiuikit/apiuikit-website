@@ -19,7 +19,17 @@ export default function ThemedDocumentImpl({
         // The sidebar's scroll-spy spine, the search toggle, and the
         // Copy-as-Markdown menu are fixed to the viewport, so inside a
         // scrolling frame they'd drift over the rest of the page.
-        show: { sidebar: false, search: false, copyMarkdown: false },
+        // tryIt is opt-in; on here so the preset also themes the Try it panel.
+        // codeSamples off: there's no option to drop only the Agent Prompt
+        // entry, and its long Markdown block crowds out the themed UI this
+        // demo is about.
+        show: {
+          sidebar: false,
+          search: false,
+          copyMarkdown: false,
+          tryIt: true,
+          codeSamples: false,
+        },
       }}
     />
   );

@@ -1,28 +1,15 @@
 import { highlight } from "@/lib/highlight";
 import ComponentGalleryTabs from "./ComponentGalleryTabs";
+import { SectionHeading } from "./ui";
 
 // The snippet under each preview is the call that renders it, minus the
-// site-only config (theme sync, side-panel offsets), so what readers copy is
-// what they'd actually write.
+// site-only config (theme sync), so what readers copy is what they'd write.
 const SECTIONS = [
   {
-    id: "operations",
-    title: "Event APIs",
-    statement: "Every event integrators can send or receive.",
-    body: "Each one comes with its payload, examples, and replies attached, generated from the spec so the docs never drift from what you ship.",
-    code: `import { AsyncAPIOperation } from "apiuikit";
-
-<AsyncAPIOperation
-  document={doc}
-  operationId="subscribe"
-  config={{ show: { tryIt: true } }}
-/>`,
-  },
-  {
     id: "endpoints",
-    title: "REST APIs",
-    statement: "Every endpoint, with code ready to paste.",
-    body: "Inputs, responses, and cURL, JavaScript, and Python samples, so integrators reach a first successful call without asking your team.",
+    tag: "OpenAPIEndpoint",
+    title: "REST endpoint",
+    body: "Parameters, request body, responses and cURL, JavaScript and Python samples, with an optional Try it panel.",
     code: `import { OpenAPIEndpoint } from "apiuikit";
 
 <OpenAPIEndpoint
@@ -32,39 +19,60 @@ const SECTIONS = [
 />`,
   },
   {
+    id: "operations",
+    tag: "AsyncAPIOperation",
+    title: "Event operation",
+    body: "Every event integrators send or receive, with its payload, examples and replies. Connect and send frames over WebSocket.",
+    code: `import { AsyncAPIOperation } from "apiuikit";
+
+<AsyncAPIOperation
+  document={kraken}
+  operationId="subscribe"
+  config={{ show: { tryIt: true } }}
+/>`,
+  },
+  {
     id: "servers",
-    title: "Authentication",
-    statement: "How to connect, before anyone hits a 401.",
-    body: "Environments and API key, HTTP, OAuth2, and OpenID Connect requirements, taken from the spec rather than a wiki page someone forgets to update.",
+    tag: "AsyncAPIServers",
+    title: "Servers & auth",
+    body: "Environments, protocols and API key, HTTP, OAuth2 and OpenID Connect requirements, before anyone hits a 401.",
     code: `import { AsyncAPIServers } from "apiuikit";
 
-<AsyncAPIServers document={doc} />`,
+<AsyncAPIServers document={streetlights} />`,
   },
   {
     id: "messages",
-    title: "Examples",
-    statement: "Real examples, right where they're needed.",
-    body: "Readers see what valid data looks like next to the event that carries it. Avro and Protobuf work with nothing extra to install.",
+    tag: "AsyncAPIMessages",
+    title: "Messages & payloads",
+    body: "Headers, payloads and examples for every message. Avro and Protobuf work with nothing extra to install.",
     code: `import { AsyncAPIMessages } from "apiuikit";
 
-<AsyncAPIMessages document={doc} layout="stacked" />`,
+<AsyncAPIMessages document={streetlights} layout="stacked" />`,
   },
   {
     id: "schemas",
-    title: "Data models",
-    statement: "Complex data, readable at a glance.",
-    body: "Nested objects, variants, and shared definitions in an expandable tree, so readers find the field they need.",
+    tag: "SchemaTree",
+    title: "Schema explorer",
+    body: "Nested objects, allOf / oneOf variants, enums and shared $refs in a collapsible tree.",
     code: `import { AsyncAPIProvider, SchemaTree } from "apiuikit";
 
 <AsyncAPIProvider document={doc}>
   <SchemaTree schema={cardPayment} rootName="CardPayment" />
 </AsyncAPIProvider>`,
   },
+  {
+    id: "info",
+    tag: "OpenAPIInfo",
+    title: "API overview",
+    body: "Title, version, description, tags and external docs: the header your reference page starts with.",
+    code: `import { OpenAPIInfo } from "apiuikit";
+
+<OpenAPIInfo document={petstore} layout="stacked" />`,
+  },
 ];
 
 export default async function ComponentGallery() {
-  // Highlighted on the server with the same dual-theme highlighter as the
-  // "How you use it" section, so no highlighter ships to the browser.
+  // Highlighted on the server so no highlighter ships to the browser.
   const items = await Promise.all(
     SECTIONS.map(async ({ code, ...section }) => ({
       ...section,
@@ -73,8 +81,15 @@ export default async function ComponentGallery() {
   );
 
   return (
-    <section className="border-t border-chrome-border">
-      <div className="mx-auto max-w-6xl px-6 py-20">
+    // id: the header's "Components" link. scroll-mt clears the sticky header.
+    <section id="components" className="scroll-mt-16 border-t border-chrome-border">
+      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+        <SectionHeading
+          eyebrow="Modular primitives"
+          title="Drop in only the pieces you need."
+          lede="Every section of a spec is its own component. Use one endpoint in a guide, or arrange several into a reference page of your own."
+        />
+
         <ComponentGalleryTabs items={items} />
       </div>
     </section>

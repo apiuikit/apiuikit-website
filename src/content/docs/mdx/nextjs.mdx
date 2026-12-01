@@ -1,0 +1,12 @@
+For MDX basics that apply everywhere, start with [Using in MDX](/docs/mdx).
+
+MDX pages in the Next.js App Router are server components, and apiuikit's components use React state, so they have to be client components. Re-export the ones you use from a file marked `'use client'`, and import from that file in your MDX:
+
+```tsx
+// components/apiuikit.tsx
+'use client';
+export { OpenAPIEndpoint, Schema } from 'apiuikit';
+```
+
+They still render on the server for the initial HTML. `'use client'` only marks where the client bundle begins.
+

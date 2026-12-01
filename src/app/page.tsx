@@ -2,15 +2,14 @@ import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import JsonLd from "@/components/site/JsonLd";
 import Hero from "@/components/landing/Hero";
-import DocsSpotlight from "@/components/landing/DocsSpotlight";
+import ParadigmShift from "@/components/landing/ParadigmShift";
 import ComponentGallery from "@/components/landing/ComponentGallery";
-import FeatureStats from "@/components/landing/FeatureStats";
-import DeveloperExperience from "@/components/landing/DeveloperExperience";
-import CliSpotlight from "@/components/landing/CliSpotlight";
-import PluginSpotlight from "@/components/landing/PluginSpotlight";
+import Workflow from "@/components/landing/Workflow";
 import ThemeEngine from "@/components/landing/ThemeEngine";
-import Adoption from "@/components/landing/Adoption";
-import GetHelp from "@/components/landing/GetHelp";
+import Compatibility from "@/components/landing/Compatibility";
+import Extensibility from "@/components/landing/Extensibility";
+import FullReference from "@/components/landing/FullReference";
+import FinalCta from "@/components/landing/FinalCta";
 import { SITE_URL, SITE_DESCRIPTION } from "@/lib/seo";
 
 const JSON_LD = {
@@ -32,15 +31,14 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <Hero />
-        <DocsSpotlight />
-        <FeatureStats />
+        <ParadigmShift />
         <ComponentGallery />
-        <PluginSpotlight />
+        <Workflow />
         <ThemeEngine />
-        <DeveloperExperience />
-        <CliSpotlight />
-        <Adoption />
-        <GetHelp />
+        <Compatibility />
+        <Extensibility />
+        <FullReference />
+        <FinalCta />
       </main>
       <Footer />
     </div>

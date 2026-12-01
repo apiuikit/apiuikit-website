@@ -1,5 +1,7 @@
 import Link from "next/link";
 import InstallCommand from "@/components/landing/InstallCommand";
+import HeroDocsWindow from "./HeroDocsWindow";
+import { ArrowIcon, ButtonLink } from "./ui";
 
 const PLAYGROUND_URL = "https://playground.apiuikit.com";
 
@@ -7,61 +9,56 @@ export default function Hero() {
   return (
     // isolate: the backdrop's -z-10 stays inside this section's stacking
     // context instead of sliding behind the page background.
-    <section className="relative isolate overflow-hidden px-6 pt-20 pb-16 text-center sm:pt-28">
+    <section className="relative isolate overflow-x-clip px-4 pt-16 pb-20 sm:px-6 sm:pt-24">
       <div
         aria-hidden
         className="grid-backdrop pointer-events-none absolute inset-0 -z-10"
       />
-      <div className="mx-auto max-w-4xl">
-        <h1 className="font-display text-5xl font-extrabold tracking-tight text-balance text-ink sm:text-6xl lg:text-7xl">
-          Interactive API docs, rendered from your spec.
-        </h1>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-pretty text-ink-muted">
-          Give the teams integrating with your API docs they can actually
-          use: every endpoint and event, working examples, and auth, generated
-          from your OpenAPI or AsyncAPI spec so they never go stale. Drop in
-          the whole page, a single endpoint or section, or just the pieces
-          your site needs.
-        </p>
-
-        <div className="mt-8 flex items-center justify-center gap-3 sm:flex-row">
-          {/* Inline color, not text-white: apiuikit/style.css sets a plain
-              `a { color: inherit }` rule that can outrank a Tailwind
-              utility depending on stylesheet order. Inline style is the
-              one thing that reliably wins here. */}
-          <Link
-            href="/docs"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-8 py-3 text-sm font-medium transition-colors hover:bg-brand-700"
+      <div className="mx-auto max-w-5xl text-center">
+        {/* Inline colour: apiuikit's unlayered `a { color: inherit }`. */}
+        <Link
+          href="/docs/mdx"
+          className="inline-flex items-center gap-2 rounded-full border border-chrome-border bg-chrome-surface py-1 pr-3 pl-1 text-xs transition-colors hover:border-brand-600"
+          style={{ color: "var(--ink-muted)" }}
+        >
+          <span
+            className="rounded-full bg-brand-600 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wide"
             style={{ color: "#ffffff" }}
           >
-            Explore docs
-            {/* stroke="currentColor" picks up the inline white above. */}
-            <svg
-              aria-hidden
-              viewBox="0 0 16 16"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M2.5 8h11M9.5 4l4 4-4 4" />
-            </svg>
-          </Link>
-          <Link
-            href={PLAYGROUND_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center rounded-lg border border-chrome-border bg-chrome-surface px-8 py-3 text-sm font-medium text-ink transition-colors hover:border-brand-300"
-          >
+            NEW
+          </span>
+          Embed components in MDX &amp; Docusaurus
+          <ArrowIcon className="h-3 w-3" />
+        </Link>
+
+        <h1 className="mt-6 font-display text-4xl font-bold tracking-tight text-balance text-ink-strong sm:text-5xl lg:text-6xl">
+          {/* Fixed two-line break from md up; narrower screens wrap naturally. */}
+          API reference components <br className="max-md:hidden" />
+          for the docs you already have.
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-base text-pretty text-ink-muted sm:text-lg">
+          Render endpoints, operations, messages and schemas from your OpenAPI
+          or AsyncAPI spec, and embed them anywhere in your docs. Composable,
+          themeable, framework-agnostic.
+        </p>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <ButtonLink href="/docs/getting-started" className="max-sm:w-full">
+            Get started
+            <ArrowIcon />
+          </ButtonLink>
+          <ButtonLink href={PLAYGROUND_URL} variant="secondary" className="max-sm:w-full">
             Open playground ↗
-          </Link>
+          </ButtonLink>
         </div>
 
-        <div className="mt-10">
+        <div className="mt-6">
           <InstallCommand />
         </div>
+      </div>
+
+      <div id="demo" className="mx-auto mt-14 max-w-6xl scroll-mt-20">
+        <HeroDocsWindow />
       </div>
     </section>
   );

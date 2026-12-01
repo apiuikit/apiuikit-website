@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getDocSlugs } from "@/lib/docs";
+import { getFlatDocs } from "@/lib/docs";
 import { getPublishedPlugins } from "@/lib/plugins";
 import { SITE_URL } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-  const docSlugs = await getDocSlugs();
+  const docSlugs = getFlatDocs().map((doc) => doc.slug);
   const pluginSlugs = getPublishedPlugins().map((plugin) => plugin.slug);
 
   return [

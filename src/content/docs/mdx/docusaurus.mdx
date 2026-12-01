@@ -1,0 +1,78 @@
+Docusaurus pages are MDX, so apiuikit components drop straight into them. This page covers registering them once for every page, following the navbar's dark-mode toggle, and rendering a full reference. For MDX basics that apply everywhere, start with [Using in MDX](/docs/mdx).
+
+See it running in a [live Docusaurus demo](https://docusaurus-demo.examples.apiuikit.com). Its source is in the [examples repository](https://github.com/apiuikit/examples/tree/main/docusaurus-demo).
+
+## Use the components without importing them
+
+To make the components available in every `.mdx` file, add them to Docusaurus's MDX component map by [swizzling](https://docusaurus.io/docs/markdown-features/react#mdx-component-scope) `MDXComponents`. This is also the one place to import the stylesheet:
+
+```tsx
+// src/theme/MDXComponents.tsx
+import MDXComponents from '@theme-original/MDXComponents';
+import 'apiuikit/style.css';
+import { OpenAPIEndpoint, AsyncAPIOperation, AsyncAPIMessage, Schema } from 'apiuikit';
+
+export default {
+  ...MDXComponents,
+  OpenAPIEndpoint,
+  AsyncAPIOperation,
+  AsyncAPIMessage,
+  Schema,
+};
+```
+
+A page then only imports its spec:
+
+```mdx
+import petstore from '@site/specs/petstore.json';
+
+<OpenAPIEndpoint document={petstore} operationId="listPets" />
+```
+
+## Follow the site's dark mode
+
+apiuikit has its own `theme.mode` (see [Configuration](/docs/configuration#theme)). It doesn't know about Docusaurus's navbar toggle, so pass the site's color mode in. Wrap each component once and register the wrapped versions in `MDXComponents.tsx` instead:
+
+```tsx
+// src/components/apiuikit.tsx
+import { useMemo, type ComponentType } from 'react';
+import { useColorMode } from '@docusaurus/theme-common';
+import * as apiuikit from 'apiuikit';
+import type { ConfigInterface } from 'apiuikit';
+
+function withSiteColorMode<P extends { config?: ConfigInterface }>(Component: ComponentType<P>) {
+  return function Themed(props: P) {
+    const { colorMode } = useColorMode();
+    const config = useMemo<ConfigInterface>(
+      () => ({ ...props.config, theme: { ...props.config?.theme, mode: colorMode } }),
+      [props.config, colorMode],
+    );
+    return <Component {...props} config={config} />;
+  };
+}
+
+export const OpenAPIEndpoint = withSiteColorMode(apiuikit.OpenAPIEndpoint);
+export const Schema = withSiteColorMode(apiuikit.Schema);
+// ...and any other component you use
+```
+
+`useColorMode()` reports the default mode until the page has hydrated, then the visitor's real choice, so this never causes a hydration mismatch.
+
+## The full reference
+
+`<OpenAPI />` and `<AsyncAPI />` also work on a docs page. Docusaurus's navbar is sticky and 60px tall, so pass `topOffset` to keep apiuikit's sticky elements below it, and hide Docusaurus's own table of contents to give the reference more width:
+
+```mdx
+---
+hide_table_of_contents: true
+---
+
+import petstore from '@site/specs/petstore.json';
+
+<OpenAPI openapi={petstore} config={{ topOffset: 60 }} />
+```
+
+## Specs in YAML
+
+Docusaurus imports `.json` files out of the box. For a YAML spec, either convert it to JSON as a build step, or add a YAML loader with a small [plugin](https://docusaurus.io/docs/api/plugin-methods/lifecycle-apis#configureWebpack) (for example `yaml-loader` in `configureWebpack`).
+
