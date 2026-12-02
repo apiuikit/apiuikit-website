@@ -44,7 +44,7 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-chrome-border bg-chrome-surface">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-site px-6 lg:px-8">
         <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
           <div>
             <Wordmark />

@@ -12,7 +12,7 @@ export default async function PluginsLayout({
     <div className="flex min-h-screen flex-1 flex-col bg-chrome-bg">
       <Header />
       <main className="flex-1 border-t border-chrome-border">
-        <div className="mx-auto max-w-7xl px-6">
+        <div className="mx-auto max-w-site px-6 lg:px-8">
           <div className="grid gap-8 border-chrome-border lg:grid-cols-[15rem_1fr] lg:items-start lg:gap-x-0 lg:border-x">
             <aside className="min-w-0 pt-10 lg:sticky lg:top-24 lg:self-start lg:pr-8 lg:pb-10">
               <PluginsNav plugins={plugins} />

@@ -94,8 +94,7 @@ export default function HeroDocsWindow() {
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
             New pets enter the catalogue through a single request. Send the
             pet&apos;s name and photo URLs; everything else is optional and can be
-            filled in later. The request, responses and code samples, straight
-            from the spec:
+            filled in later. The request and responses, straight from the spec:
           </p>
 
           <div className="mt-8">

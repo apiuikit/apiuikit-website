@@ -6,10 +6,10 @@ const GITHUB_URL = "https://github.com/AceTheCreator/apiuikit";
 
 export default function FinalCta() {
   return (
-    <section className="relative isolate overflow-hidden border-t border-chrome-border">
+    <section className="relative isolate overflow-hidden bg-chrome-band">
       <div
         aria-hidden
-        className="grid-backdrop pointer-events-none absolute inset-0 -z-10"
+        className="cta-glow pointer-events-none absolute inset-0 -z-10"
       />
       <div className="mx-auto max-w-3xl px-6 py-24 text-center sm:py-28">
         <h2 className="font-display text-4xl font-bold tracking-tight text-balance text-ink-strong sm:text-5xl">

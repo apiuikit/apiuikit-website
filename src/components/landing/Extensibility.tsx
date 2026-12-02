@@ -57,8 +57,8 @@ export default async function Extensibility() {
 
   return (
     // id: the shareable #plugins anchor. scroll-mt clears the sticky header.
-    <section id="plugins" className="scroll-mt-16 border-t border-chrome-border">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <section id="plugins" className="scroll-mt-16 bg-chrome-band">
+      <div className="mx-auto max-w-site px-6 lg:px-8 py-20 sm:py-24">
         <SectionHeading
           eyebrow="Extensibility"
           title="Extend with plugins. Ready for agents."

@@ -22,7 +22,9 @@ export default function PetstoreIslandImpl({ kind }: { kind: PetstoreIslandKind 
       operationId={kind}
       config={{
         theme,
-        show: { tryIt: true },
+        // The hero (addPet) leaves out the code sample so the request and
+        // responses show without scrolling past it.
+        show: { tryIt: true, codeSamples: kind !== "addPet" },
         // Side panels stay inside the mock window rather than covering the page.
         sidePanel: { containment: "component" },
       }}

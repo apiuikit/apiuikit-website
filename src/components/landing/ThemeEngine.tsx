@@ -4,8 +4,8 @@ import { SectionHeading } from "./ui";
 
 export default function ThemeEngine() {
   return (
-    <section id="theming" className="scroll-mt-16 border-t border-chrome-border">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <section id="theming" className="scroll-mt-16">
+      <div className="mx-auto max-w-site px-6 lg:px-8 py-20 sm:py-24">
         <SectionHeading
           eyebrow="Theme engine"
           title="Matches your design system, no CSS fighting."

@@ -28,7 +28,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           background: BG,
-          // The hero's graph-paper backdrop, as two repeating gradients.
+          // Graph-paper backdrop, as two repeating gradients.
           backgroundImage: `linear-gradient(to right, ${BORDER}55 1px, transparent 1px), linear-gradient(to bottom, ${BORDER}55 1px, transparent 1px)`,
           backgroundSize: "64px 64px",
           padding: 72,

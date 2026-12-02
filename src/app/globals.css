@@ -21,9 +21,16 @@
      (code bodies, active tabs) and a high-emphasis ink for headings. */
   --chrome-elevated: #f1f5f9;
   --ink-strong: #0f172a;
+  /* Alternate landing sections sit on this instead of --chrome-bg, which is
+     what separates them: there are no rules between sections. */
+  --chrome-band: #edf2f8;
 }
 
 @theme inline {
+  /* max-w-site: the one page width (1440px, from the Stitch design) shared by
+     the header, footer, landing sections and the docs/plugins/blog layouts. */
+  --container-site: 90rem;
+
   --color-chrome-bg: var(--chrome-bg);
   --color-chrome-surface: var(--chrome-surface);
   --color-chrome-border: var(--chrome-border);
@@ -31,6 +38,7 @@
   --color-ink-muted: var(--ink-muted);
   --color-ink-faint: var(--ink-faint);
   --color-chrome-elevated: var(--chrome-elevated);
+  --color-chrome-band: var(--chrome-band);
   --color-ink-strong: var(--ink-strong);
 
   /* HTTP-method / protocol semantics from the Stitch design spec, used for
@@ -79,6 +87,7 @@
   --ink-faint: #8b949e;
   --chrome-elevated: #21262d;
   --ink-strong: #f0f6fc;
+  --chrome-band: #05080d;
 }
 
 body {
@@ -104,6 +113,12 @@ body {
  * it here makes `dark:prose-invert` follow the navbar toggle.
  */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Running text keeps a readable line length inside the wide article column;
+   code blocks, tables, live previews and images use all of it. */
+.docs-prose > :is(p, ul, ol, blockquote):not(:has(img)) {
+  max-width: 46rem;
+}
 
 /* Brand colour for links in rendered Markdown, overriding the typography
    plugin's default link colour. */
@@ -342,22 +357,95 @@ html[data-theme="dark"] .dx-block .shiki span {
 }
 
 /*
- * Graph-paper backdrop for the hero. Drawn from --chrome-border so it follows
- * the theme toggle, and masked with a radial fade so the lines dissolve into
- * the page instead of ending at a hard seam against the next section.
+ * Ambient colour washes based on the Stitch landing design, turned up from its
+ * near-invisible opacities: blue falling from the top of the hero with violet
+ * to its right, and the same pair behind the final CTA. Translucent, so they
+ * tint whichever page background the theme toggle has set. The hero is sized in
+ * px vertically because its height depends on the demo window below the copy.
  */
-.grid-backdrop {
-  /* color-mix rather than an opacity on the element: opacity would also fade
-     anything else that ends up in this layer, and the lines are the only thing
-     that should be dimmed. */
-  --grid-line: color-mix(in srgb, var(--chrome-border) 45%, transparent);
+:root {
+  --glow-blue: rgb(31 111 235 / 0.32);
+  --glow-violet: rgb(138 88 221 / 0.28);
+}
+
+:root[data-theme="dark"] {
+  --glow-blue: rgb(31 111 235 / 0.45);
+  --glow-violet: rgb(138 88 221 / 0.36);
+}
+
+/* In the hero each colour is its own blob, fading out inside its box, so it can drift by
+   transform alone (no repaints) without ever showing an edge. */
+.hero-glow {
+  overflow: hidden;
+}
+
+.hero-glow::before,
+.hero-glow::after {
+  content: "";
+  position: absolute;
+}
+
+.hero-glow::before {
+  background-image: radial-gradient(closest-side, var(--glow-blue), transparent);
+}
+
+.hero-glow::after {
+  background-image: radial-gradient(closest-side, var(--glow-violet), transparent);
+}
+
+.hero-glow::before {
+  top: -620px;
+  left: -25%;
+  width: 130%;
+  height: 1240px;
+}
+
+.hero-glow::after {
+  top: -400px;
+  left: 38%;
+  width: 100%;
+  height: 1240px;
+}
+
+@keyframes glow-drift-blue {
+  0% {
+    transform: translate(-10%, 0);
+  }
+  50% {
+    transform: translate(12%, 14%) scale(1.1);
+  }
+  100% {
+    transform: translate(26%, 3%);
+  }
+}
+
+@keyframes glow-drift-violet {
+  0% {
+    transform: translate(6%, 6%);
+  }
+  50% {
+    transform: translate(-22%, -10%) scale(1.12);
+  }
+  100% {
+    transform: translate(-42%, 8%);
+  }
+}
+
+/* Different durations, so the pair doesn't visibly repeat. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-glow::before {
+    animation: glow-drift-blue 19s ease-in-out infinite alternate;
+  }
+
+  .hero-glow::after {
+    animation: glow-drift-violet 25s ease-in-out infinite alternate;
+  }
+}
+
+.cta-glow {
   background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  /* -webkit-, since Safari only dropped the prefix in 15.4. */
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 30%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 30%, transparent 100%);
+    radial-gradient(ellipse 50% 85% at 40% 50%, var(--glow-blue), transparent),
+    radial-gradient(ellipse 45% 80% at 72% 50%, var(--glow-violet), transparent);
 }
 
 /* The rick-roll plugin's CLICK ME button on the homepage: a glow that pulses

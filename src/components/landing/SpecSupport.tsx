@@ -95,8 +95,8 @@ const SPECS: Spec[] = [
 
 export default function SpecSupport() {
   return (
-    <div className="border-t border-chrome-border bg-chrome-surface">
-      <div className="mx-auto max-w-6xl px-6 py-14">
+    <div className="bg-chrome-bg">
+      <div className="mx-auto max-w-site px-6 lg:px-8 py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Eyebrow>Spec support</Eyebrow>
@@ -113,11 +113,11 @@ export default function SpecSupport() {
               className={`relative flex items-center gap-4 rounded-lg border p-4 ${
                 upcoming
                   ? "border-dashed border-ink-faint/50 bg-transparent"
-                  : "border-chrome-border bg-chrome-bg"
+                  : "border-chrome-border bg-chrome-surface"
               }`}
             >
               <span
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded border border-chrome-border bg-chrome-surface ${
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded border border-chrome-border bg-chrome-bg ${
                   upcoming ? "opacity-70" : ""
                 }`}
               >

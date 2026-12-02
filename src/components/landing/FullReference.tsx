@@ -36,8 +36,8 @@ function Prompt({ children }: { children: string }) {
 
 export default function FullReference() {
   return (
-    <section className="border-t border-chrome-border">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <section>
+      <div className="mx-auto max-w-site px-6 lg:px-8 py-20 sm:py-24">
         <Eyebrow>Not handcrafting guides?</Eyebrow>
         <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight text-balance text-ink-strong sm:text-4xl">
           Need a complete reference page too?

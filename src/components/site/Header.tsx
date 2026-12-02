@@ -25,7 +25,7 @@ const mobileLinks = [
 export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-chrome-border bg-chrome-bg/85 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
+      <div className="mx-auto flex h-14 max-w-site items-center justify-between gap-4 px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Wordmark />
           <nav className="flex items-center gap-0.5 text-[13px] max-md:hidden">

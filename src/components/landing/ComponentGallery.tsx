@@ -82,8 +82,8 @@ export default async function ComponentGallery() {
 
   return (
     // id: the header's "Components" link. scroll-mt clears the sticky header.
-    <section id="components" className="scroll-mt-16 border-t border-chrome-border">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <section id="components" className="scroll-mt-16">
+      <div className="mx-auto max-w-site px-6 lg:px-8 py-20 sm:py-24">
         <SectionHeading
           eyebrow="Modular primitives"
           title="Drop in only the pieces you need."

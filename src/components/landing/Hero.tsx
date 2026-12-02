@@ -9,10 +9,10 @@ export default function Hero() {
   return (
     // isolate: the backdrop's -z-10 stays inside this section's stacking
     // context instead of sliding behind the page background.
-    <section className="relative isolate overflow-x-clip px-4 pt-16 pb-20 sm:px-6 sm:pt-24">
+    <section className="relative isolate overflow-x-clip px-4 pt-16 pb-20 sm:px-6 sm:pt-24 lg:px-8">
       <div
         aria-hidden
-        className="grid-backdrop pointer-events-none absolute inset-0 -z-10"
+        className="hero-glow pointer-events-none absolute inset-0 -z-10"
       />
       <div className="mx-auto max-w-5xl text-center">
         {/* Inline colour: apiuikit's unlayered `a { color: inherit }`. */}
@@ -57,7 +57,8 @@ export default function Hero() {
         </div>
       </div>
 
-      <div id="demo" className="mx-auto mt-14 max-w-6xl scroll-mt-20">
+      {/* The site width less its side padding, which is on the section here. */}
+      <div id="demo" className="mx-auto mt-14 max-w-[86rem] scroll-mt-20">
         <HeroDocsWindow />
       </div>
     </section>

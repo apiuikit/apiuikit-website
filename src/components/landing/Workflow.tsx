@@ -76,8 +76,8 @@ export default async function Workflow() {
   );
 
   return (
-    <section className="border-t border-chrome-border">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <section className="bg-chrome-band">
+      <div className="mx-auto max-w-site px-6 lg:px-8 py-20 sm:py-24">
         <SectionHeading
           eyebrow="Workflow"
           title="From spec to embedded reference in three steps."

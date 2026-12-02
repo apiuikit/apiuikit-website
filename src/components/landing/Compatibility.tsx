@@ -17,8 +17,8 @@ const TARGETS: { name: string; detail: string; href: string; icon: BrandIconId }
 
 export default function Compatibility() {
   return (
-    <section className="border-t border-chrome-border">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <section className="bg-chrome-band">
+      <div className="mx-auto max-w-site px-6 lg:px-8 py-20 sm:py-24">
         <SectionHeading
           eyebrow="Universal compatibility"
           title="Works where your docs live."

@@ -119,8 +119,8 @@ function Panel({
 
 export default function ParadigmShift() {
   return (
-    <section className="border-t border-chrome-border">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <section className="bg-chrome-band">
+      <div className="mx-auto max-w-site px-6 lg:px-8 py-20 sm:py-24">
         <SectionHeading
           eyebrow="The paradigm shift"
           title="Don't move your docs into a generator."
