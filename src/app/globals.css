@@ -676,6 +676,18 @@ pre {
   will-change: transform;
 }
 
+/* Assembled, a sheet blends into the page; its edge fades in as it lifts.
+   The endpoint and schema cards (<article>) bring an outline of their own, from styles
+   scoped tightly enough to need the extra class here. */
+.exploded-sheet,
+.exploded-stage .exploded-sheet article {
+  border-color: color-mix(in srgb, var(--chrome-border) calc(var(--e) * 100%), transparent);
+}
+
+.exploded-stage .exploded-sheet article {
+  box-shadow: none;
+}
+
 .exploded-sheet {
   box-shadow: 0 calc(var(--e) * 28px) calc(var(--e) * 48px) rgb(0 0 0 / calc(var(--e) * 0.4));
 }

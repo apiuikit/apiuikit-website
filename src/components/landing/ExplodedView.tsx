@@ -44,7 +44,7 @@ type Part = {
 
 const PARTS: Part[] = [
   { kind: "info", tag: "OpenAPIInfo", note: "Title, version, contact", n: 2, x: 232, y: 72, w: 600, h: 180, lift: 90, anchor: 0 },
-  { kind: "servers", tag: "OpenAPIServers", note: "Base URLs", n: 3, x: 864, y: 72, w: 228, h: 150, lift: 240, anchor: 0 },
+  { kind: "servers", tag: "OpenAPIServers", note: "Base URLs", n: 3, x: 864, y: 72, w: 228, h: 136, lift: 240, anchor: 0 },
   { kind: "endpoint", tag: "OpenAPIEndpoint", note: "One operation", n: 4, x: 232, y: 300, w: 600, h: 390, lift: 190, anchor: 330 },
   { kind: "schema", tag: "Schema", note: "One model", n: 5, x: 864, y: 262, w: 228, h: 428, lift: 140, anchor: 228 },
 ];
@@ -134,14 +134,10 @@ export default function ExplodedView() {
       <div className="sticky top-0 mx-auto grid h-[100svh] max-w-site grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden px-6 pt-20 pb-6 motion-reduce:static sm:pt-24 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:px-8 lg:pb-10">
         {/* Heading: three captions cross-fade as the drawing comes apart. */}
         <div className="lg:col-start-1 lg:row-start-1">
-          <p className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.08em] text-[var(--bp-accent)] uppercase">
-            <span aria-hidden className="h-px w-4 bg-current" />
-            Exploded view · fig. 1
-          </p>
           <h2 id="exploded-title" className="sr-only">
             One docs page, taken apart: your page plus four apiuikit components.
           </h2>
-          <div aria-hidden className="mt-3 grid font-display text-3xl font-bold tracking-tight text-balance text-[var(--bp-ink-strong)] sm:text-4xl lg:text-5xl">
+          <div aria-hidden className="grid font-display text-3xl font-bold tracking-tight text-balance text-[var(--bp-ink-strong)] sm:text-4xl lg:text-5xl">
             <span className="[grid-area:1/1]" style={fadeUntil(0.2)}>
               This is one docs page.
             </span>
@@ -247,7 +243,7 @@ function Layer({ part }: { part: Part }) {
       className="exploded-layer absolute"
       style={{ left: x, top: y, width: w, height: h, "--lift": `${lift}px` } as CSSProperties}
     >
-      <div className="exploded-sheet absolute inset-0 overflow-hidden rounded-md border border-chrome-border bg-chrome-surface">
+      <div className="exploded-sheet absolute inset-0 overflow-hidden rounded-md border bg-chrome-surface">
         <div style={{ width: w / PART_SCALE, transform: `scale(${PART_SCALE})`, transformOrigin: "0 0" }}>
           <ExplodedPart kind={kind} />
         </div>
@@ -299,12 +295,9 @@ function PartsList() {
   return (
     <div>
       <div className="w-full max-w-sm border border-[var(--bp-line-strong)] bg-[var(--bp-bg)]/90 font-mono text-[11px] text-[var(--bp-ink)] backdrop-blur-sm">
-        <div className="grid grid-cols-[1fr_auto] border-b border-[var(--bp-line-strong)]">
-          <span className="px-3 py-1.5 font-bold tracking-[0.08em] text-[var(--bp-ink-strong)] uppercase">
-            Parts list
-          </span>
-          <span className="border-l border-[var(--bp-line-strong)] px-3 py-1.5">DWG AUK-001</span>
-        </div>
+        <p className="border-b border-[var(--bp-line-strong)] px-3 py-1.5 font-bold tracking-[0.08em] text-[var(--bp-ink-strong)] uppercase">
+          Parts list
+        </p>
         <ol>
           {rows.map((r) => (
             <li
