@@ -622,3 +622,88 @@ pre {
 :root[data-theme="dark"] {
   color-scheme: dark;
 }
+
+/*
+ * Exploded view (components/landing/ExplodedView.tsx): a blueprint band that
+ * stays navy in both themes, a deliberate break from the page around it. The
+ * live components inside keep the site theme, like paper sheets on the table.
+ * Motion comes from --t (tilt) and --e (explode), set by the scroll handler.
+ */
+.blueprint {
+  --bp-bg: #0b2545;
+  --bp-line: rgb(148 197 255 / 0.09);
+  --bp-line-strong: rgb(148 197 255 / 0.28);
+  --bp-ink: #a9c7ec;
+  --bp-ink-strong: #eef5ff;
+  --bp-paper: #dbeafe;
+  --bp-accent: #7cc0ff;
+  background-color: var(--bp-bg);
+  background-image:
+    linear-gradient(var(--bp-line-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-line-strong) 1px, transparent 1px),
+    linear-gradient(var(--bp-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-line) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: -1px -1px;
+}
+
+:root[data-theme="dark"] .blueprint {
+  --bp-bg: #071a33;
+}
+
+.exploded-perspective {
+  perspective: 2600px;
+  transform: scale(var(--s));
+}
+
+.exploded-stage {
+  position: relative;
+  transform-style: preserve-3d;
+  /* The tilted drawing leans right and the lifted layers rise, so it shrinks
+     and shifts down-left as it tilts to stay inside its cell. */
+  transform: translate(calc(var(--t) * -70px), calc(var(--e) * 50px)) rotateX(calc(var(--t) * 55deg))
+    rotateZ(calc(var(--t) * -35deg)) scale(calc(1 - var(--t) * 0.2));
+  will-change: transform;
+}
+
+.exploded-layer {
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--e) * var(--lift)));
+  will-change: transform;
+}
+
+/* Assembled, a sheet blends into the page; its edge fades in as it lifts.
+   The endpoint and schema cards (<article>) bring an outline of their own, from styles
+   scoped tightly enough to need the extra class here. */
+.exploded-sheet,
+.exploded-stage .exploded-sheet article {
+  border-color: color-mix(in srgb, var(--chrome-border) calc(var(--e) * 100%), transparent);
+}
+
+.exploded-stage .exploded-sheet article {
+  box-shadow: none;
+}
+
+.exploded-sheet {
+  box-shadow: 0 calc(var(--e) * 28px) calc(var(--e) * 48px) rgb(0 0 0 / calc(var(--e) * 0.4));
+}
+
+/* Undo the stage's rotation (inverse order) so labels face the reader. */
+.exploded-callout {
+  transform-origin: 0 0;
+  transform: rotateZ(calc(var(--t) * 35deg)) rotateX(calc(var(--t) * -55deg)) scale(var(--inv))
+    translateY(-100%);
+  pointer-events: none;
+}
+
+.exploded-bom-row {
+  background-color: rgb(124 192 255 / calc(var(--on) * 0.12));
+  color: color-mix(in srgb, var(--bp-ink) 45%, transparent);
+}
+.exploded-bom-row > span {
+  opacity: calc(0.45 + var(--on) * 0.55);
+}

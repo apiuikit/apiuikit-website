@@ -2,6 +2,7 @@ import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import JsonLd from "@/components/site/JsonLd";
 import Hero from "@/components/landing/Hero";
+import ExplodedView from "@/components/landing/ExplodedView";
 import ParadigmShift from "@/components/landing/ParadigmShift";
 import ComponentGallery from "@/components/landing/ComponentGallery";
 import Workflow from "@/components/landing/Workflow";
@@ -31,6 +32,7 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <Hero />
+        <ExplodedView />
         <ParadigmShift />
         <ComponentGallery />
         <Workflow />
